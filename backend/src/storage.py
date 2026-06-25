@@ -1,6 +1,7 @@
 from pathlib import Path
 from typing import BinaryIO
 
+import aiofiles
 from fastapi import UploadFile
 
 from src.config import get_settings
@@ -23,18 +24,12 @@ class FileStorage:
             path.unlink()
 
     async def stream_to_disk(self, upload: UploadFile, stored_name: str) -> int:
-        """
-        Stream UploadFile chunks straight to disk and return total bytes written.
-
-        Avoids materialising the whole upload in memory the way ``upload.read()``
-        + ``Path.write_bytes()`` would. Memory stays flat regardless of file size.
-        """
         chunk_size = get_settings().upload_chunk_size
         total = 0
         target = self.path_for(stored_name)
-        with target.open("wb") as out:
+        async with aiofiles.open(target, "wb") as out:
             while chunk := await upload.read(chunk_size):
-                out.write(chunk)
+                await out.write(chunk)
                 total += len(chunk)
         return total
 

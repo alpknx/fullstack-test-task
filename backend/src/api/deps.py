@@ -5,7 +5,7 @@ from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.db import get_session_maker
-from src.services import FileService
+from src.services import AlertService, FileService
 from src.storage import FileStorage, get_storage
 
 
@@ -22,4 +22,9 @@ def get_file_service(session: SessionDep, storage: StorageDep) -> FileService:
     return FileService(session, storage)
 
 
+def get_alert_service(session: SessionDep) -> AlertService:
+    return AlertService(session)
+
+
 FileServiceDep = Annotated[FileService, Depends(get_file_service)]
+AlertServiceDep = Annotated[AlertService, Depends(get_alert_service)]
